@@ -32,6 +32,24 @@ internal class PersistentDeviceIdPluginTest {
     }
 
     @Test
+    fun onMethodCall_getDeviceId_reusesResolvedIdOnLaterCalls() {
+        var lookups = 0
+        val plugin = PersistentDeviceIdPlugin {
+            lookups++
+            "test-device-id"
+        }
+        val first: Result = Mockito.mock(Result::class.java)
+        val second: Result = Mockito.mock(Result::class.java)
+
+        plugin.onMethodCall(MethodCall("getDeviceId", null), first)
+        plugin.onMethodCall(MethodCall("getDeviceId", null), second)
+
+        assertEquals(1, lookups)
+        Mockito.verify(first).success("test-device-id")
+        Mockito.verify(second).success("test-device-id")
+    }
+
+    @Test
     fun resolveStoredId_regeneratesEmptyStoredValue() {
         val encrypted = mockPreferences(existingId = "", commitResult = true)
         val fallback = mockPreferences(existingId = null, commitResult = true)

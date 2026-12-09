@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Android: `getDeviceId()` no longer runs on the main thread. The method channel
+  now uses a background task queue, so MediaDrm setup, Android Keystore access and
+  synchronous preference writes can no longer cause "Input dispatching timed out"
+  ANRs. The queue is serial, so concurrent calls still resolve a single ID.
+- Android: the resolved ID is cached in memory, so later calls skip MediaDrm and
+  storage lookups.
+- Android: `MediaDrm` is closed with `close()` on API 28+ instead of the deprecated
+  `release()`.
+
 ## 2.0.0 - 2026-07-11
 
 ### Changed
